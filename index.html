@@ -1,0 +1,591 @@
+<!DOCTYPE html><html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ACERON — Sistema de Gestión</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="js/config.js"></script>
+</head><body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="s-logo"><div class="s-logo-icon">A</div><span class="s-logo-text">ACERON</span></div>
+  <div class="s-section">Principal</div>
+  <button class="nav-item active" data-page="inicio" onclick="navTo('inicio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Inicio</button>
+  <button class="nav-item" data-page="clientes" onclick="navTo('clientes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Contactos</button>
+  <div class="s-section">Ventas</div>
+  <button class="nav-item" data-page="cotizaciones" onclick="navTo('cotizaciones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Cotizaciones</button>
+  <button class="nav-item" data-page="facturas-venta" onclick="navTo('facturas-venta')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Facturas Venta</button>
+  <button class="nav-item" data-page="servicios" onclick="navTo('servicios')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Servicios</button>
+  <div class="s-section">Compras</div>
+  <button class="nav-item" data-page="proveedores" onclick="navTo('proveedores')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Proveedores</button>
+  <button class="nav-item" data-page="facturas-compra" onclick="navTo('facturas-compra')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>Facturas Compra</button>
+  <div class="s-section">Operaciones</div>
+  <button class="nav-item" data-page="proyectos" onclick="navTo('proyectos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Órdenes de Trabajo</button>
+  <button class="nav-item" data-page="inventario" onclick="navTo('inventario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Inventario</button>
+  <button class="nav-item" data-page="procesos" onclick="navTo('procesos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Procesos</button>
+  <div class="s-section">RRHH</div>
+  <button class="nav-item" data-page="empleados" onclick="navTo('empleados')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Empleados</button>
+  <button class="nav-item" data-page="nominas" onclick="navTo('nominas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Nóminas</button>
+  <button class="nav-item" data-page="prestamos" onclick="navTo('prestamos')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Préstamos</button>
+  <div class="s-section">Finanzas</div>
+  <button class="nav-item" data-page="cuentas" onclick="navTo('cuentas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Cuentas</button>
+  <button class="nav-item" data-page="contabilidad" onclick="navTo('contabilidad')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Contabilidad</button>
+  <button class="nav-item" data-page="dgii" onclick="navTo('dgii')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>DGII</button>
+  <button class="nav-item" data-page="analitica" onclick="navTo('analitica')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Analítica</button>
+  <div class="s-footer">
+    <div class="live"><span class="dot"></span> <span id="fb-conn">Conectando...</span></div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- INICIO -->
+<div class="page active" id="page-inicio">
+  <div class="ph"><div><div class="pt">INICIO</div><div class="ps" id="fecha-hoy"></div></div></div>
+  <div class="g4" style="margin-bottom:16px">
+    <div class="metric"><div class="metric-lbl">Saldo Total</div><div class="metric-val" style="color:var(--accent)" id="ini-saldo">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">OTs Activas</div><div class="metric-val" style="color:var(--green)" id="ini-activos">0</div></div>
+    <div class="metric"><div class="metric-lbl">ABONO TB</div><div class="metric-val" style="color:var(--amber)" id="ini-depositado">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Gastos OTs</div><div class="metric-val" style="color:var(--red)" id="ini-gastado">$0.00</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">OTs Activas con Entrega</div>
+      <div class="tw"><table><thead><tr><th>Número</th><th>Nombre</th><th>Cliente</th><th>Entrega</th><th>Estado</th></tr></thead>
+      <tbody id="ini-ots"><tr><td class="empty" colspan="5">Cargando...</td></tr></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recordatorios</div>
+      <form onsubmit="addRecordatorio(event)" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+        <input type="text" id="rec-texto" placeholder="Agregar recordatorio..." required>
+        <div class="g3">
+          <input type="date" id="rec-fecha">
+          <select id="rec-color"><option value="azul">🔵 OT</option><option value="naranja">🟠 Proceso</option><option value="morado">🟣 Nota</option></select>
+          <button type="submit" class="btn btn-p">+ Agregar</button>
+        </div>
+      </form>
+      <div id="ini-recordatorios"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="card-title" style="margin-bottom:0">AGENDA</div>
+      <div style="display:flex;gap:8px;font-size:11px">
+        <span style="color:#4f6ef7">■ OTs</span>
+        <span style="color:#f59e0b">■ Procesos</span>
+        <span style="color:#a855f7">■ Recordatorios</span>
+      </div>
+    </div>
+    <div id="calendario"></div>
+  </div>
+</div>
+
+<!-- CLIENTES -->
+<div class="page" id="page-clientes">
+  <div class="ph"><div><div class="pt">CONTACTOS</div></div><button class="btn btn-p" onclick="newCliente()">+ Nuevo Cliente</button></div>
+  <div class="search-bar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar cliente..." oninput="filterTbl(this.id,'tbl-clientes')" id="q-clientes"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th>RNC</th><th>Dirección</th><th>Acciones</th></tr></thead><tbody id="tbl-clientes"><tr><td class="empty" colspan="6">Cargando...</td></tr></tbody></table></div></div>
+</div>
+
+<!-- PROVEEDORES -->
+<div class="page" id="page-proveedores">
+  <div class="ph"><div><div class="pt">PROVEEDORES</div></div><button class="btn btn-p" onclick="newProveedor()">+ Nuevo Proveedor</button></div>
+  <div class="search-bar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar proveedor..." oninput="filterTbl(this.id,'tbl-proveedores')" id="q-proveedores"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Nombre</th><th>RNC</th><th>Teléfono</th><th>Crédito</th><th>Límite</th><th>Usado</th><th>Disponible</th><th>Acciones</th></tr></thead><tbody id="tbl-proveedores"><tr><td class="empty" colspan="8">Cargando...</td></tr></tbody></table></div></div>
+</div>
+
+<!-- COTIZACIONES -->
+<div class="page" id="page-cotizaciones">
+  <div class="ph"><div><div class="pt">COTIZACIONES</div></div><button class="btn btn-p" onclick="newCotizacion()">+ Nueva Cotización</button></div>
+  <div class="search-bar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar cotización..." oninput="filterTbl(this.id,'tbl-cotizaciones')" id="q-cot"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Número</th><th>Cliente</th><th>Subtotal</th><th>Transporte</th><th>Instalación</th><th>Total</th><th>Inicial</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="tbl-cotizaciones"><tr><td class="empty" colspan="10">Cargando...</td></tr></tbody></table></div></div>
+</div>
+
+<!-- FACTURAS VENTA -->
+<div class="page" id="page-facturas-venta">
+  <div class="ph"><div><div class="pt">FACTURAS DE VENTA</div></div><button class="btn btn-p" onclick="openModal('m-fv')">+ Nueva Factura</button></div>
+  <div style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:14px;margin-bottom:16px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:10px">⏳ LISTAS PARA COBRAR — <span id="fv-pend-count">0</span> pendiente(s)</div>
+    <div class="tw"><table><thead><tr><th>Número</th><th>Cliente</th><th>Descripción OT</th><th>Total</th><th>Estado</th><th>Fecha</th><th>Acción</th></tr></thead><tbody id="tbl-fv-pend"><tr><td class="empty" colspan="7">Sin facturas pendientes</td></tr></tbody></table></div>
+  </div>
+  <div class="card"><div class="card-title">Todas las Facturas</div><div class="tw"><table><thead><tr><th>Número</th><th>Cliente</th><th>Descripción</th><th>Total</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="tbl-fv-todas"><tr><td class="empty" colspan="7">Cargando...</td></tr></tbody></table></div></div>
+</div>
+
+<!-- FACTURAS COMPRA -->
+<div class="page" id="page-facturas-compra">
+  <div class="ph"><div><div class="pt">FACTURAS DE COMPRA</div></div><button class="btn btn-p" onclick="openModal('m-fc')">+ Nueva Factura</button></div>
+  <div class="search-bar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar factura..." oninput="filterTbl(this.id,'tbl-fc')" id="q-fc"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Número</th><th>Proveedor</th><th>Descripción</th><th>Cant.</th><th>Precio Unit.</th><th>Total</th><th>Crédito</th><th>Estado</th><th>Vence</th><th>Acciones</th></tr></thead><tbody id="tbl-fc"><tr><td class="empty" colspan="10">Cargando...</td></tr></tbody></table></div></div>
+</div>
+
+<!-- PROYECTOS -->
+<div class="page" id="page-proyectos">
+  <div class="ph"><div><div class="pt">ÓRDENES DE TRABAJO</div></div><button class="btn btn-p" onclick="openModal('m-ot')">+ Nueva Orden</button></div>
+  <div class="search-bar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Buscar orden..." oninput="filterTbl(this.id,'tbl-proyectos')" id="q-ot"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Número</th><th>Cliente</th><th>Monto Total</th><th>Depositado</th><th>Gastado</th><th>Restante</th><th>Estado</th><th>Entrega</th><th>Acciones</th></tr></thead><tbody id="tbl-proyectos"><tr><td class="empty" colspan="9">Cargando...</td></tr></tbody></table></div></div>
+</div>
+
+<!-- OT VER -->
+<div class="page" id="page-ot-ver">
+  <div class="ph">
+    <div><div class="pt" id="ot-ver-titulo"></div><div class="ps"><span style="color:var(--accent);cursor:pointer" onclick="navTo('proyectos')">← Órdenes</span> · <span id="ot-ver-sub"></span></div></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="badge" id="ot-ver-estado"></span>
+      <button class="btn btn-w" onclick="openModal('m-abono-tb')">+ Depósito ABONO TB</button>
+      <button class="btn btn-s" onclick="terminarOT()">✓ Marcar Terminada</button>
+    </div>
+  </div>
+  <div class="g5" style="margin-bottom:14px">
+    <div class="metric"><div class="metric-lbl">Monto Total OT</div><div class="metric-val" style="color:var(--accent)" id="ot-m-total">$0.00</div></div>
+    <div class="metric" style="border-color:var(--green)"><div class="metric-lbl">Monto Depositado</div><div class="metric-val" style="color:var(--green)" id="ot-m-abono">$0.00</div></div>
+    <div class="metric" style="border-color:var(--red)"><div class="metric-lbl">Gasto Realizado</div><div class="metric-val" style="color:var(--red)" id="ot-m-gasto">$0.00</div></div>
+    <div class="metric" style="border-color:var(--green)"><div class="metric-lbl">Monto Restante</div><div class="metric-val" style="color:var(--green)" id="ot-m-restante">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Ganancia</div><div class="metric-val" style="color:var(--amber)" id="ot-m-ganancia">$0.00</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab-group="ot" onclick="switchTab('ot','resumen',this)">Resumen</div>
+    <div class="tab" data-tab-group="ot" onclick="switchTab('ot','tareas',this);loadOTTareas(CURRENT_OT_ID)">Tareas</div>
+    <div class="tab" data-tab-group="ot" onclick="switchTab('ot','empleados',this);loadOTEmpleados(CURRENT_OT_ID)">Empleados</div>
+    <div class="tab" data-tab-group="ot" onclick="switchTab('ot','materiales',this);loadOTMateriales(CURRENT_OT_ID)">Materiales</div>
+    <div class="tab" data-tab-group="ot" onclick="switchTab('ot','gastos',this)">Gastos</div>
+    <div class="tab" data-tab-group="ot" onclick="switchTab('ot','abonos',this)">Movimientos</div>
+  </div>
+  <div id="ot-tab-resumen" class="tab-content active">
+    <div class="g2">
+      <div class="card" id="ot-cot-resumen"></div>
+      <div class="g2" style="grid-template-columns:1fr;align-content:start;gap:14px">
+        <div class="card"><div class="card-title">Depósitos Recibidos</div><div class="tw"><table><thead><tr><th>Descripción</th><th>Monto</th></tr></thead><tbody id="ot-res-dep"><tr><td class="empty" colspan="2">Sin depósitos</td></tr></tbody></table></div></div>
+        <div class="card"><div class="card-title">Gastos Registrados</div><div class="tw"><table><thead><tr><th>Descripción</th><th>Monto</th></tr></thead><tbody id="ot-res-gas"><tr><td class="empty" colspan="2">Sin gastos</td></tr></tbody></table></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="ot-tab-tareas" class="tab-content">
+    <div style="margin-bottom:10px"><button class="btn btn-p" onclick="openModal('m-tarea-ot')">+ Nueva Tarea</button></div>
+    <div class="kanban">
+      <div class="k-col"><div class="k-head"><span>Por Hacer</span></div><div id="ot-k-por-hacer"></div></div>
+      <div class="k-col"><div class="k-head"><span>En Progreso</span></div><div id="ot-k-progreso"></div></div>
+      <div class="k-col"><div class="k-head"><span>Completadas</span></div><div id="ot-k-completada"></div></div>
+    </div>
+  </div>
+  <div id="ot-tab-empleados" class="tab-content">
+    <div style="background:rgba(79,110,247,.1);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px">💡 Los pagos salen de <strong>ABONO TB</strong></div>
+    <div style="margin-bottom:10px"><button class="btn btn-p" onclick="openModal('m-emp-ot')">+ Agregar Empleado</button></div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Empleado</th><th>Trabajo</th><th>Descripción</th><th>Cant.</th><th>Precio</th><th>Total</th><th>Inicio</th><th>Fin</th></tr></thead><tbody id="ot-tbl-empleados"><tr><td class="empty" colspan="8">Sin empleados</td></tr></tbody></table></div></div>
+  </div>
+  <div id="ot-tab-materiales" class="tab-content">
+    <div style="background:rgba(79,110,247,.1);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px">💡 El costo sale de <strong>ABONO TB</strong></div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Agregar Material</div>
+      <form onsubmit="saveMaterialOT(event)" id="form-mat-ot">
+        <div class="g2"><div class="fg"><label>Nombre *</label><input type="text" id="mat-ot-nombre" required></div><div class="fg"><label>Cantidad</label><input type="number" id="mat-ot-cant" step="0.01" value="1" oninput="calcMatOT()"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:8px;align-items:end">
+          <div class="fg" style="margin-bottom:0"><label>Unidad</label><input type="text" id="mat-ot-unidad" value="unid"></div>
+          <div class="fg" style="margin-bottom:0"><label>P. Compra $</label><input type="number" id="mat-ot-pc" step="0.01" value="0" oninput="calcMatOT()"></div>
+          <div class="fg" style="margin-bottom:0"><label>P. Venta $</label><input type="number" id="mat-ot-pv" step="0.01" value="0"></div>
+          <div class="fg" style="margin-bottom:0"><label>Lugar</label><input type="text" id="mat-ot-lugar"></div>
+          <button type="submit" class="btn btn-p" style="height:36px">+ Agregar</button>
+        </div>
+        <div style="background:var(--bg);border-radius:6px;padding:8px;font-size:12px;margin-top:8px">Costo total: <strong id="mat-ot-tot" style="color:var(--red)">$0.00</strong> <span style="color:var(--muted)">— sale de ABONO TB</span></div>
+      </form>
+    </div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Material</th><th>Cant.</th><th>Unidad</th><th>P.Compra</th><th>P.Venta</th><th>Lugar</th><th>Total Costo</th><th></th></tr></thead><tbody id="ot-tbl-materiales"><tr><td class="empty" colspan="8">Sin materiales</td></tr></tbody></table></div></div>
+  </div>
+  <div id="ot-tab-gastos" class="tab-content">
+    <div style="background:rgba(79,110,247,.1);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px">💡 Los gastos salen de <strong>ABONO TB</strong></div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Agregar Gasto Extra</div>
+      <form onsubmit="saveGastoOT(event)" id="form-gasto-ot">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end">
+          <div class="fg" style="margin-bottom:0"><label>Descripción *</label><input type="text" id="gasto-ot-desc" required></div>
+          <div class="fg" style="margin-bottom:0"><label>Monto $</label><input type="number" id="gasto-ot-monto" step="0.01" value="0" required></div>
+          <div class="fg" style="margin-bottom:0"><label>Tipo</label><select id="gasto-ot-tipo"><option value="interno">Interno</option><option value="externo">Externo</option></select></div>
+          <div class="fg" style="margin-bottom:0"><label>Fecha</label><input type="date" id="gasto-ot-fecha"></div>
+          <button type="submit" class="btn btn-p" style="height:36px">+ Agregar</button>
+        </div>
+        <div class="fg" style="margin-top:8px"><label>Referencia</label><input type="text" id="gasto-ot-ref" placeholder="Número de recibo..."></div>
+      </form>
+    </div>
+    <div class="card"><div class="tw"><table><thead><tr><th>Descripción</th><th>Tipo</th><th>Monto</th><th>Referencia</th><th>Fecha</th></tr></thead><tbody id="ot-tbl-gastos"><tr><td class="empty" colspan="5">Sin gastos</td></tr></tbody></table></div></div>
+  </div>
+  <div id="ot-tab-abonos" class="tab-content">
+    <div class="g3" style="margin-bottom:14px">
+      <div class="metric" style="border-color:var(--green)"><div class="metric-lbl">Saldo ABONO TB</div><div class="metric-val" style="color:var(--green)" id="ot-m-abono2">$0.00</div></div>
+      <div class="metric"><div class="metric-lbl">Total Depositado</div><div class="metric-val" style="color:var(--accent)" id="ot-abono-entrada">$0.00</div></div>
+      <div class="metric"><div class="metric-lbl">Total Gastado</div><div class="metric-val" style="color:var(--red)" id="ot-abono-salida">$0.00</div></div>
+    </div>
+    <div class="card"><div class="card-title">Historial ABONO TB</div><div class="tw"><table><thead><tr><th>Fecha</th><th>Descripción</th><th>Tipo</th><th>Monto</th><th>Referencia</th></tr></thead><tbody id="ot-tbl-abonos"><tr><td class="empty" colspan="5">Sin movimientos</td></tr></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- INVENTARIO -->
+<div class="page" id="page-inventario">
+  <div class="ph"><div><div class="pt">INVENTARIO</div></div><button class="btn btn-p" onclick="openModal('m-producto')">+ Nuevo</button></div>
+  <div class="tabs">
+    <div class="tab active" data-tab-group="inv" onclick="switchTab('inv','mat',this)">Materiales</div>
+    <div class="tab" data-tab-group="inv" onclick="switchTab('inv','term',this)">Productos Terminados</div>
+  </div>
+  <div id="inv-tab-mat" class="tab-content active"><div class="card"><div class="tw"><table><thead><tr><th>Nombre</th><th>Stock</th><th>Unidad</th><th>Costo</th><th>Venta</th><th>Acciones</th></tr></thead><tbody id="tbl-materiales"></tbody></table></div></div></div>
+  <div id="inv-tab-term" class="tab-content"><div class="card"><div class="tw"><table><thead><tr><th>Nombre</th><th>Stock</th><th>Unidad</th><th>Costo</th><th>Venta</th><th>Acciones</th></tr></thead><tbody id="tbl-terminados"></tbody></table></div></div></div>
+</div>
+
+<!-- PROCESOS -->
+<div class="page" id="page-procesos">
+  <div class="ph"><div><div class="pt">PROCESOS</div><div class="ps">Control de corte, dobles y CNC</div></div></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">Nuevo Registro</div>
+    <form onsubmit="saveProceso(event)" id="form-proceso">
+      <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr 1fr auto;gap:8px;align-items:end">
+        <div class="fg" style="margin-bottom:0"><label>Cliente</label><input type="text" id="proc-cliente" required list="proc-clientes-list"><datalist id="proc-clientes-list"></datalist></div>
+        <div class="fg" style="margin-bottom:0"><label>Fecha</label><input type="date" id="proc-fecha"></div>
+        <div class="fg" style="margin-bottom:0"><label>Precio $</label><input type="number" id="proc-precio" step="0.01" value="0" oninput="calcProceso()"></div>
+        <div class="fg" style="margin-bottom:0"><label>Corte</label><input type="number" id="proc-corte" value="0" oninput="calcProceso()"></div>
+        <div class="fg" style="margin-bottom:0"><label>Dobles</label><input type="number" id="proc-dobles" value="0" oninput="calcProceso()"></div>
+        <div class="fg" style="margin-bottom:0"><label>CNC</label><input type="number" id="proc-cnc" value="0" oninput="calcProceso()"></div>
+        <button type="submit" class="btn btn-p" style="height:36px">+ Agregar</button>
+      </div>
+      <div style="background:var(--bg);border-radius:6px;padding:8px;margin-top:8px;font-size:12px">A pagar: <strong id="proc-total" style="color:var(--green)">$0.00</strong></div>
+    </form>
+  </div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="metric"><div class="metric-lbl">Diario</div><div class="metric-val" style="color:var(--accent)" id="proc-diario">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Mensual</div><div class="metric-val" style="color:var(--accent)" id="proc-mensual">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Anual</div><div class="metric-val" style="color:var(--accent)" id="proc-anual">$0.00</div></div>
+  </div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Cliente</th><th>Fecha</th><th>Corte</th><th>Dobles</th><th>CNC</th><th>Precio</th><th>A Pagar</th><th>Abonado</th><th>Deuda</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbl-procesos"></tbody></table></div></div>
+</div>
+
+<!-- EMPLEADOS -->
+<div class="page" id="page-empleados">
+  <div class="ph"><div><div class="pt">EMPLEADOS</div></div><button class="btn btn-p" onclick="openModal('m-empleado');document.getElementById('emp-id').value=''">+ Nuevo Empleado</button></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Nombre</th><th>Cargo</th><th>Departamento</th><th>Teléfono</th><th>Cédula</th><th>Salario</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbl-empleados"></tbody></table></div></div>
+</div>
+
+<!-- NÓMINAS -->
+<div class="page" id="page-nominas">
+  <div class="ph"><div><div class="pt">NÓMINAS</div></div><button class="btn btn-p" onclick="openModal('m-nomina')">+ Nueva Nómina</button></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Empleado</th><th>Mes/Año</th><th>Salario Base</th><th>SFS</th><th>AFP</th><th>Total a Pagar</th><th>Estado</th></tr></thead><tbody id="tbl-nominas"></tbody></table></div></div>
+</div>
+
+<!-- PRÉSTAMOS -->
+<div class="page" id="page-prestamos">
+  <div class="ph"><div><div class="pt">PRÉSTAMOS</div></div><button class="btn btn-p" onclick="openModal('m-prestamo')">+ Nuevo Préstamo</button></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Empleado</th><th>Monto</th><th>Cuotas</th><th>Cuota Mensual</th><th>Pagado</th><th>Saldo</th><th>Estado</th><th>Fecha</th><th>Acción</th></tr></thead><tbody id="tbl-prestamos"></tbody></table></div></div>
+</div>
+
+<!-- CUENTAS -->
+<div class="page" id="page-cuentas">
+  <div class="ph"><div><div class="pt">CUENTAS</div><div class="ps">Saldo total: <strong id="saldo-total" style="color:var(--green)">$0.00</strong></div></div><button class="btn btn-p" onclick="openModal('m-cuenta')">+ Nueva Cuenta</button></div>
+  <div class="g4" id="cuentas-grid" style="margin-bottom:14px"></div>
+  <div class="card"><div class="card-title">Últimos Movimientos</div><div class="tw"><table><thead><tr><th>Fecha</th><th>Cuenta</th><th>Tipo</th><th>Descripción</th><th>Monto</th><th>Saldo</th></tr></thead><tbody id="tbl-movimientos"></tbody></table></div></div>
+</div>
+
+<!-- CONTABILIDAD -->
+<div class="page" id="page-contabilidad">
+  <div class="ph"><div><div class="pt">CONTABILIDAD</div></div><button class="btn btn-p" onclick="openModal('m-gasto')">+ Nuevo Movimiento</button></div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="metric"><div class="metric-lbl">Ingresos</div><div class="metric-val" style="color:var(--green)" id="cont-ingresos">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Gastos</div><div class="metric-val" style="color:var(--red)" id="cont-gastos">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Ganancia</div><div class="metric-val" style="color:var(--amber)" id="cont-ganancia">$0.00</div></div>
+  </div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Tipo</th><th>Descripción</th><th>Categoría</th><th>Monto</th><th>Fecha</th><th></th></tr></thead><tbody id="tbl-contabilidad"></tbody></table></div></div>
+</div>
+
+<!-- DGII -->
+<div class="page" id="page-dgii">
+  <div class="ph"><div><div class="pt">DGII / IMPUESTOS</div></div></div>
+  <div class="g4" style="margin-bottom:14px">
+    <div class="metric"><div class="metric-lbl">ITBIS Ventas</div><div class="metric-val" style="color:var(--green)" id="dgii-iv">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">ITBIS Compras</div><div class="metric-val" style="color:var(--red)" id="dgii-ic">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Total Ventas</div><div class="metric-val" style="color:var(--accent)" id="dgii-tv">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Total Compras</div><div class="metric-val" id="dgii-tc">$0.00</div></div>
+  </div>
+  <div id="dgii-neto-box" style="border-radius:10px;padding:20px;text-align:center">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:8px" id="dgii-neto-label">CARGANDO...</div>
+    <div style="font-family:'Rajdhani',sans-serif;font-size:40px;font-weight:700" id="dgii-neto">$0.00</div>
+  </div>
+</div>
+
+<!-- ANALÍTICA -->
+<div class="page" id="page-analitica">
+  <div class="ph"><div><div class="pt">ANALÍTICA</div></div></div>
+  <div class="g4" style="margin-bottom:14px">
+    <div class="metric"><div class="metric-lbl">Ingresos Totales</div><div class="metric-val" style="color:var(--green)" id="ana-ing">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Gastos Totales</div><div class="metric-val" style="color:var(--red)" id="ana-gas">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Ganancia Neta</div><div class="metric-val" style="color:var(--amber)" id="ana-gan">$0.00</div></div>
+    <div class="metric"><div class="metric-lbl">Ganancia Proyectos</div><div class="metric-val" style="color:var(--accent)" id="ana-proy">$0.00</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-title">Ventas por Mes</div><div id="ana-bar-v"></div></div>
+    <div class="card"><div class="card-title">Gastos por Mes</div><div id="ana-bar-g"></div></div>
+  </div>
+</div>
+
+<!-- SERVICIOS -->
+<div class="page" id="page-servicios">
+  <div class="ph"><div><div class="pt">SERVICIOS</div></div><button class="btn btn-p" onclick="openModal('m-servicio')">+ Nuevo Servicio</button></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Nombre</th><th>Descripción</th><th>Precio</th><th>ITBIS</th><th>Acciones</th></tr></thead><tbody id="tbl-servicios"></tbody></table></div></div>
+</div>
+
+<!-- ═══ MODALES ═══════════════════════════════════════════════════════════════ -->
+
+<!-- Modal Cliente -->
+<div class="mo" id="m-cliente"><div class="modal"><div class="mh"><span class="mt" id="m-cli-title">Nuevo Cliente</span><button class="mc" onclick="closeModal('m-cliente')">×</button></div>
+<form onsubmit="saveCliente(event)" id="form-cliente">
+<input type="hidden" id="cli-id">
+<div class="fg"><label>Nombre *</label><input type="text" id="cli-nombre" required></div>
+<div class="g2"><div class="fg"><label>Teléfono</label><input type="text" id="cli-tel"></div><div class="fg"><label>RNC</label><input type="text" id="cli-rnc"></div></div>
+<div class="fg"><label>Email</label><input type="email" id="cli-email"></div>
+<div class="fg"><label>Dirección</label><input type="text" id="cli-dir"></div>
+<button type="submit" class="btn btn-p" style="width:100%">Guardar</button>
+</form></div></div>
+
+<!-- Modal Proveedor -->
+<div class="mo" id="m-proveedor"><div class="modal"><div class="mh"><span class="mt">Proveedor</span><button class="mc" onclick="closeModal('m-proveedor')">×</button></div>
+<form onsubmit="saveProveedor(event)" id="form-proveedor">
+<input type="hidden" id="prov-id">
+<div class="fg"><label>Nombre *</label><input type="text" id="prov-nombre" required></div>
+<div class="g2"><div class="fg"><label>RNC</label><input type="text" id="prov-rnc"></div><div class="fg"><label>Teléfono</label><input type="text" id="prov-tel"></div></div>
+<div class="g2"><div class="fg"><label>Email</label><input type="email" id="prov-email"></div><div class="fg"><label>Dirección</label><input type="text" id="prov-dir"></div></div>
+<label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:12px;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="prov-credito" style="width:auto" onchange="toggleProvCredito()"> Me da crédito</label>
+<div id="prov-credito-fields" style="display:none"><div class="g2"><div class="fg"><label>Límite ($)</label><input type="number" id="prov-limite" step="0.01" value="0"></div><div class="fg"><label>Usado ($)</label><input type="number" id="prov-usado" step="0.01" value="0"></div></div></div>
+<button type="submit" class="btn btn-p" style="width:100%">Guardar</button>
+</form></div></div>
+
+<!-- Modal Cotización -->
+<div class="mo" id="m-cotizacion"><div class="modal" style="width:800px;max-width:98vw"><div class="mh"><span class="mt">Cotización</span><button class="mc" onclick="closeModal('m-cotizacion')">×</button></div>
+<form onsubmit="saveCotizacion(event)" id="form-cotizacion">
+<input type="hidden" id="cot-id">
+<div class="g3">
+<div class="fg"><label>Cliente</label><select id="cot-cliente" class="sel-clientes"></select></div>
+<div class="fg"><label>Código</label><input type="text" id="cot-codigo"></div>
+<div class="fg"><label>Fecha</label><input type="date" id="cot-fecha"></div>
+</div>
+<div class="fg"><label>RNC</label><input type="text" id="cot-rnc" style="max-width:200px"></div>
+<div class="card-title" style="margin-top:8px">Ítems</div>
+<table style="width:100%;border-collapse:collapse;margin-bottom:10px"><thead><tr>
+<th style="font-size:9px;color:var(--muted);padding:4px">Código</th>
+<th style="font-size:9px;color:var(--muted);padding:4px">Descripción</th>
+<th style="font-size:9px;color:var(--muted);padding:4px;width:70px">Cant.</th>
+<th style="font-size:9px;color:var(--muted);padding:4px;width:50px">Unid.</th>
+<th style="font-size:9px;color:var(--muted);padding:4px;width:100px">P.Anterior</th>
+<th style="font-size:9px;color:var(--muted);padding:4px;width:100px">P.Actual</th>
+<th style="font-size:9px;color:var(--muted);padding:4px;width:90px">Total</th>
+<th style="width:30px"></th>
+</tr></thead><tbody id="cot-items-body"></tbody></table>
+<button type="button" onclick="addCotItem()" class="btn btn-w" style="margin-bottom:12px;font-size:11px">+ Agregar línea</button>
+<div class="g2">
+<div>
+<div class="g2"><div class="fg"><label>Transporte ($)</label><input type="number" id="cot-transporte" step="0.01" value="0" oninput="calcCotTotals()"></div><div class="fg"><label>Instalación ($)</label><input type="number" id="cot-instalacion" step="0.01" value="0" oninput="calcCotTotals()"></div></div>
+<div class="fg"><label>% Inicial</label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="cot-pct" value="50" min="0" max="100" style="width:80px" oninput="calcCotTotals()"><strong id="cot-ini-val" style="color:var(--green)">$0.00</strong></div></div>
+<div class="fg"><label>Condiciones</label><textarea id="cot-condiciones" rows="2"></textarea></div>
+</div>
+<div class="card" style="align-self:start">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--muted)">Subtotal</span><strong id="cot-sub-val">$0.00</strong></div>
+<div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--muted)">Transporte</span><strong id="cot-trans-val" style="color:var(--amber)">$0.00</strong></div>
+<div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--muted)">Instalación</span><strong id="cot-inst-val" style="color:var(--amber)">$0.00</strong></div>
+<div style="display:flex;justify-content:space-between;font-size:18px;border-top:1px solid var(--border);padding-top:8px"><span style="color:var(--muted)">TOTAL</span><strong id="cot-total-val" style="color:var(--accent)">$0.00</strong></div>
+</div>
+</div>
+</div>
+<button type="submit" class="btn btn-p" style="width:100%;margin-top:10px">Guardar Cotización</button>
+</form></div></div>
+
+<!-- Modal Ver Cotización -->
+<div class="mo" id="m-ver-cot"><div class="modal" style="width:760px;max-width:98vw"><div id="ver-cot-content"></div></div></div>
+
+<!-- Modal Nueva OT -->
+<div class="mo" id="m-ot"><div class="modal"><div class="mh"><span class="mt">Nueva Orden de Trabajo</span><button class="mc" onclick="closeModal('m-ot')">×</button></div>
+<form onsubmit="saveOT(event)">
+<div class="fg"><label>Nombre *</label><input type="text" id="ot-nombre" required></div>
+<div class="fg"><label>Cliente</label><select id="ot-cliente" class="sel-clientes"></select></div>
+<div class="fg"><label>Monto Total ($)</label><input type="number" id="ot-monto" step="0.01" value="0"></div>
+<div class="g2"><div class="fg"><label>Fecha Inicio</label><input type="date" id="ot-finicio"></div><div class="fg"><label>Fecha Entrega</label><input type="date" id="ot-ffin"></div></div>
+<div class="fg"><label>Descripción</label><textarea id="ot-desc"></textarea></div>
+<button type="submit" class="btn btn-p" style="width:100%">Crear Orden</button>
+</form></div></div>
+
+<!-- Modal Depósito ABONO TB -->
+<div class="mo" id="m-abono-tb"><div class="modal"><div class="mh"><span class="mt">+ Depósito ABONO TB</span><button class="mc" onclick="closeModal('m-abono-tb')">×</button></div>
+<form onsubmit="agregarAbonoTB(event)">
+<div class="fg"><label>Monto ($) *</label><input type="number" id="abono-monto" step="0.01" required></div>
+<div class="fg"><label>Descripción</label><input type="text" id="abono-desc" placeholder="Segundo depósito..."></div>
+<div class="fg"><label>Fecha</label><input type="date" id="abono-fecha"></div>
+<button type="submit" class="btn btn-s" style="width:100%">Registrar Depósito</button>
+</form></div></div>
+
+<!-- Modal Tarea OT -->
+<div class="mo" id="m-tarea-ot"><div class="modal"><div class="mh"><span class="mt">Nueva Tarea</span><button class="mc" onclick="closeModal('m-tarea-ot')">×</button></div>
+<form onsubmit="saveTareaOT(event)">
+<div class="fg"><label>Nombre *</label><input type="text" id="tarea-nombre" required></div>
+<div class="fg"><label>Descripción</label><textarea id="tarea-desc"></textarea></div>
+<div class="g3">
+<div class="fg"><label>Estado</label><select id="tarea-estado"><option value="por_hacer">Por Hacer</option><option value="en_progreso">En Progreso</option><option value="completada">Completada</option></select></div>
+<div class="fg"><label>Prioridad</label><select id="tarea-prioridad"><option value="normal">Normal</option><option value="alta">Alta</option><option value="baja">Baja</option></select></div>
+<div class="fg"><label>Asignado a</label><input type="text" id="tarea-asignado"></div>
+</div>
+<button type="submit" class="btn btn-p" style="width:100%">Guardar Tarea</button>
+</form></div></div>
+
+<!-- Modal Empleado OT -->
+<div class="mo" id="m-emp-ot"><div class="modal"><div class="mh"><span class="mt">Agregar Empleado a OT</span><button class="mc" onclick="closeModal('m-emp-ot')">×</button></div>
+<form onsubmit="saveEmpleadoOT(event)">
+<div class="fg"><label>Empleado *</label><select id="emp-ot-emp" required><option value="">Seleccionar</option></select></div>
+<div class="fg"><label>Tipo de Trabajo</label><input type="text" id="emp-ot-cargo" placeholder="Soldadura, Tramería..."></div>
+<div class="fg"><label>Descripción</label><input type="text" id="emp-ot-desc"></div>
+<div class="g2"><div class="fg"><label>Cantidad</label><input type="number" id="emp-ot-cant" step="0.01" value="1" oninput="calcEmpOT()"></div><div class="fg"><label>Precio Unitario ($)</label><input type="number" id="emp-ot-precio" step="0.01" value="0" oninput="calcEmpOT()"></div></div>
+<div style="background:var(--bg);border-radius:6px;padding:10px;margin-bottom:12px;font-size:12px">Total: <strong id="emp-ot-total" style="color:var(--red)">$0.00</strong> <span style="color:var(--muted)">— sale de ABONO TB</span></div>
+<div class="g2"><div class="fg"><label>Fecha Inicio</label><input type="date" id="emp-ot-fi"></div><div class="fg"><label>Fecha Fin</label><input type="date" id="emp-ot-ff"></div></div>
+<button type="submit" class="btn btn-p" style="width:100%">Agregar Empleado</button>
+</form></div></div>
+
+<!-- Modal Factura Venta -->
+<div class="mo" id="m-fv"><div class="modal"><div class="mh"><span class="mt">Nueva Factura de Venta</span><button class="mc" onclick="closeModal('m-fv')">×</button></div>
+<form onsubmit="saveFacturaV(event)">
+<div class="fg"><label>Cliente</label><select id="fv-cliente" class="sel-clientes"></select></div>
+<div class="g2"><div class="fg"><label>Subtotal ($)</label><input type="number" id="fv-sub" step="0.01" value="0"></div><div class="fg"><label>ITBIS %</label><select id="fv-itbis"><option value="18">18%</option><option value="0">0%</option></select></div></div>
+<div class="g2"><div class="fg"><label>Fecha</label><input type="date" id="fv-fecha"></div><div class="fg"><label>Vencimiento</label><input type="date" id="fv-vence"></div></div>
+<div class="fg"><label>Notas</label><textarea id="fv-notas"></textarea></div>
+<button type="submit" class="btn btn-p" style="width:100%">Crear Factura</button>
+</form></div></div>
+
+<!-- Modal Factura Compra -->
+<div class="mo" id="m-fc"><div class="modal"><div class="mh"><span class="mt">Nueva Factura de Compra</span><button class="mc" onclick="closeModal('m-fc')">×</button></div>
+<form onsubmit="saveFacturaC(event)">
+<div class="fg"><label>Proveedor</label><select id="fc-prov"><option value="">Sin proveedor</option></select></div>
+<div class="fg"><label>Descripción *</label><input type="text" id="fc-desc" required></div>
+<div class="g3"><div class="fg"><label>Cantidad</label><input type="number" id="fc-cant" step="0.01" value="1"></div><div class="fg"><label>Precio Unit. ($)</label><input type="number" id="fc-precio" step="0.01" value="0"></div><div class="fg"><label>Unidad</label><input type="text" id="fc-unidad" value="unid"></div></div>
+<div class="g2"><div class="fg"><label>ITBIS %</label><select id="fc-itbis"><option value="18">18%</option><option value="0">0%</option></select></div><div class="fg"><label>Fecha</label><input type="date" id="fc-fecha"></div></div>
+<div class="fg"><label>Vencimiento</label><input type="date" id="fc-vence"></div>
+<label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:12px;margin-bottom:12px;cursor:pointer"><input type="checkbox" id="fc-credito" style="width:auto"> Es compra a crédito</label>
+<div class="fg"><label>Notas</label><textarea id="fc-notas"></textarea></div>
+<button type="submit" class="btn btn-p" style="width:100%">Crear Factura</button>
+</form></div></div>
+
+<!-- Modal Empleado -->
+<div class="mo" id="m-empleado"><div class="modal"><div class="mh"><span class="mt">Empleado</span><button class="mc" onclick="closeModal('m-empleado')">×</button></div>
+<form onsubmit="saveEmpleado(event)">
+<input type="hidden" id="emp-id">
+<div class="g2"><div class="fg"><label>Nombre *</label><input type="text" id="emp-nombre" required></div><div class="fg"><label>Apellido</label><input type="text" id="emp-apellido"></div></div>
+<div class="g2"><div class="fg"><label>Cédula</label><input type="text" id="emp-cedula"></div><div class="fg"><label>Teléfono</label><input type="text" id="emp-tel"></div></div>
+<div class="fg"><label>Email</label><input type="email" id="emp-email"></div>
+<div class="g2"><div class="fg"><label>Cargo</label><input type="text" id="emp-cargo"></div><div class="fg"><label>Departamento</label><input type="text" id="emp-depto"></div></div>
+<div class="g3"><div class="fg"><label>Tipo</label><select id="emp-tipo"><option value="fijo">Fijo</option><option value="temporal">Temporal</option></select></div><div class="fg"><label>Salario ($)</label><input type="number" id="emp-salario" step="0.01" value="0"></div><div class="fg"><label>Estado</label><select id="emp-estado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></div></div>
+<div class="fg"><label>Fecha Ingreso</label><input type="date" id="emp-ingreso"></div>
+<button type="submit" class="btn btn-p" style="width:100%">Guardar</button>
+</form></div></div>
+
+<!-- Modal Nómina -->
+<div class="mo" id="m-nomina"><div class="modal"><div class="mh"><span class="mt">Nueva Nómina</span><button class="mc" onclick="closeModal('m-nomina')">×</button></div>
+<form onsubmit="saveNomina(event)">
+<div class="fg"><label>Empleado *</label><select id="nom-emp" required onchange="document.getElementById('nom-sal').value=this.options[this.selectedIndex].dataset.sal||0;calcNomina()"><option value="">Seleccionar</option></select></div>
+<div class="g2"><div class="fg"><label>Mes</label><select id="nom-mes"><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></div><div class="fg"><label>Año</label><input type="number" id="nom-anio" value="2026"></div></div>
+<div class="g3"><div class="fg"><label>Salario Base ($)</label><input type="number" id="nom-sal" step="0.01" value="0" oninput="calcNomina()"></div><div class="fg"><label>Bonificaciones ($)</label><input type="number" id="nom-bon" step="0.01" value="0" oninput="calcNomina()"></div><div class="fg"><label>Descuentos ($)</label><input type="number" id="nom-desc" step="0.01" value="0" oninput="calcNomina()"></div></div>
+<div style="background:var(--bg);border-radius:6px;padding:12px;margin-bottom:12px;font-size:12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">SFS (3.04%):</span><span id="nom-sfs" style="color:var(--red)">$0.00</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">AFP (2.87%):</span><span id="nom-afp" style="color:var(--red)">$0.00</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">ISR:</span><span id="nom-isr" style="color:var(--red)">$0.00</span></div>
+<div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;font-weight:700"><span>TOTAL A PAGAR:</span><span id="nom-total" style="color:var(--green)">$0.00</span></div>
+</div>
+<div class="fg"><label>Estado</label><select id="nom-estado"><option value="borrador">Borrador</option><option value="pagada">Pagada</option></select></div>
+<button type="submit" class="btn btn-p" style="width:100%">Guardar Nómina</button>
+</form></div></div>
+
+<!-- Modal Préstamo -->
+<div class="mo" id="m-prestamo"><div class="modal"><div class="mh"><span class="mt">Nuevo Préstamo</span><button class="mc" onclick="closeModal('m-prestamo')">×</button></div>
+<form onsubmit="savePrestamo(event)">
+<div class="fg"><label>Empleado *</label><select id="prest-emp" required><option value="">Seleccionar</option></select></div>
+<div class="g2"><div class="fg"><label>Monto ($) *</label><input type="number" id="prest-monto" step="0.01" required></div><div class="fg"><label>Cuotas</label><input type="number" id="prest-cuotas" value="1" min="1"></div></div>
+<div class="fg"><label>Descripción</label><input type="text" id="prest-desc"></div>
+<button type="submit" class="btn btn-p" style="width:100%">Guardar Préstamo</button>
+</form></div></div>
+
+<!-- Modal Cuenta -->
+<div class="mo" id="m-cuenta"><div class="modal"><div class="mh"><span class="mt">Nueva Cuenta</span><button class="mc" onclick="closeModal('m-cuenta')">×</button></div>
+<form onsubmit="saveCuenta(event)">
+<div class="fg"><label>Nombre *</label><input type="text" id="cta-nombre" required></div>
+<div class="g2"><div class="fg"><label>Tipo</label><select id="cta-tipo"><option value="banco">Banco</option><option value="caja">Caja Chica</option><option value="abono">ABONO TB</option></select></div><div class="fg"><label>Banco</label><input type="text" id="cta-banco"></div></div>
+<div class="g2"><div class="fg"><label>Número de Cuenta</label><input type="text" id="cta-numero"></div><div class="fg"><label>Saldo Inicial ($)</label><input type="number" id="cta-saldo" step="0.01" value="0"></div></div>
+<button type="submit" class="btn btn-p" style="width:100%">Crear Cuenta</button>
+</form></div></div>
+
+<!-- Modal Contabilidad -->
+<div class="mo" id="m-gasto"><div class="modal"><div class="mh"><span class="mt">Nuevo Movimiento</span><button class="mc" onclick="closeModal('m-gasto')">×</button></div>
+<form onsubmit="saveGasto(event)">
+<div class="g2"><div class="fg"><label>Tipo *</label><select id="gasto-tipo" required><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option></select></div><div class="fg"><label>Monto ($) *</label><input type="number" id="gasto-monto" step="0.01" required></div></div>
+<div class="fg"><label>Descripción</label><input type="text" id="gasto-desc"></div>
+<div class="g2"><div class="fg"><label>Categoría</label><input type="text" id="gasto-cat" placeholder="Ventas, Materiales..."></div><div class="fg"><label>Fecha</label><input type="date" id="gasto-fecha"></div></div>
+<button type="submit" class="btn btn-p" style="width:100%">Guardar</button>
+</form></div></div>
+
+<!-- Modal Servicio -->
+<div class="mo" id="m-servicio"><div class="modal"><div class="mh"><span class="mt">Nuevo Servicio</span><button class="mc" onclick="closeModal('m-servicio')">×</button></div>
+<form onsubmit="saveServicio(event)">
+<div class="fg"><label>Nombre *</label><input type="text" id="serv-nombre" required></div>
+<div class="fg"><label>Descripción</label><textarea id="serv-desc"></textarea></div>
+<div class="g2"><div class="fg"><label>Precio ($)</label><input type="number" id="serv-precio" step="0.01" value="0"></div><div class="fg"><label>ITBIS %</label><select id="serv-itbis"><option value="18">18%</option><option value="0">0%</option></select></div></div>
+<button type="submit" class="btn btn-p" style="width:100%">Guardar</button>
+</form></div></div>
+
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/modules.js"></script>
+<script src="js/modules2.js"></script>
+<script>
+// INIT
+firebase.database().ref('.info/connected').on('value', snap => {
+  const el = document.getElementById('fb-conn');
+  if (el) el.textContent = snap.val() ? 'Firebase OK' : 'Sin conexión';
+});
+
+// Fecha de hoy
+const f = new Date().toLocaleDateString('es-DO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.getElementById('fecha-hoy').textContent = f.charAt(0).toUpperCase() + f.slice(1);
+
+// Set fechas de hoy en inputs
+document.querySelectorAll('input[type=date]').forEach(el => { if(!el.value) el.value = today(); });
+
+// Calc helpers
+function calcMatOT(){
+  const c=parseFloat(document.getElementById('mat-ot-cant').value)||0;
+  const p=parseFloat(document.getElementById('mat-ot-pc').value)||0;
+  document.getElementById('mat-ot-tot').textContent=fmtM(c*p);
+}
+function calcEmpOT(){
+  const c=parseFloat(document.getElementById('emp-ot-cant').value)||0;
+  const p=parseFloat(document.getElementById('emp-ot-precio').value)||0;
+  document.getElementById('emp-ot-total').textContent=fmtM(c*p);
+}
+
+// Precargar y cargar inicio
+preloadLists().then(() => {
+  navTo('inicio');
+  // Llenar datalist procesos
+  db.ref(DB.clientes).once('value', snap => {
+    const dl = document.getElementById('proc-clientes-list');
+    if (dl) Object.values(snap.val()||{}).forEach(c => {
+      const opt = document.createElement('option'); opt.value = c.nombre; dl.appendChild(opt);
+    });
+  });
+  // Llenar proveedor select en FC
+  db.ref(DB.proveedores).once('value', snap => {
+    const sel = document.getElementById('fc-prov');
+    if (sel) Object.entries(snap.val()||{}).forEach(([id,p]) => {
+      sel.innerHTML += `<option value="${id}">${p.nombre}</option>`;
+    });
+  });
+});
+
+// Crear cuentas por defecto si no existen
+db.ref(DB.cuentas).once('value', snap => {
+  if (!snap.val()) {
+    const id1 = nowId(); const id2 = nowId()+1; const id3 = nowId()+2;
+    db.ref(DB.cuentas + '/' + id1).set({nombre:'Cuenta Principal',tipo:'banco',banco:'BanReservas',saldo:0});
+    db.ref(DB.cuentas + '/' + id2).set({nombre:'Caja Chica',tipo:'caja',saldo:0});
+    db.ref(DB.cuentas + '/' + id3).set({nombre:'ABONO TB',tipo:'abono',saldo:0});
+  }
+});
+</script>
+</body></html>
